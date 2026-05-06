@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retha's Hospital - Staff Portal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Main Application -->
+    <div id="mainApp" class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <h1>Retha's Hospital</h1>
+                <p>Staff Management Portal</p>
+            </div>
+            <div class="header-controls">
+                <button class="btn btn-sm" id="darkModeToggle" onclick="toggleDarkMode()">🌙</button>
+                <div class="notification-bell" onclick="showNotifications()">
+                    <span id="notificationCount">0</span>
+                    🔔
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <ul>
+                <li><a href="#" class="nav-link active" data-section="dashboard">Dashboard</a></li>
+                <li><a href="#" class="nav-link" data-section="staff">Staff</a></li>
+                <li><a href="#" class="nav-link" data-section="scheduling">Scheduling</a></li>
+                <li><a href="#" class="nav-link" data-section="timeoff">Time Off</a></li>
+                <li><a href="#" class="nav-link" data-section="attendance">Attendance</a></li>
+                <li><a href="#" class="nav-link" data-section="performance">Performance</a></li>
+                <li><a href="#" class="nav-link" data-section="training">Training</a></li>
+                <li><a href="#" class="nav-link" data-section="salary">Salary</a></li>
+                <li><a href="#" class="nav-link" data-section="onboarding">Onboarding</a></li>
+                <li><a href="#" class="nav-link" data-section="benefits">Benefits</a></li>
+                <li><a href="#" class="nav-link" data-section="position">Position</a></li>
+                <li><a href="#" class="nav-link" data-section="hiring">Hiring</a></li>
+                <li><a href="#" class="nav-link" data-section="files">Files</a></li>
+                <li><a href="#" class="nav-link" data-section="termination">Terminations</a></li>
+                <li><a href="#" class="nav-link" data-section="messages">Messages</a></li>
+                <li><a href="#" class="nav-link" data-section="announcements">Announcements</a></li>
+                <li><a href="#" class="nav-link" data-section="reports">Reports</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <h2>Dashboard</h2>
+                <div class="announcements-banner" id="announcementsBanner"></div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Staff</h3>
+                        <p class="stat-number" id="totalStaff">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Active</h3>
+                        <p class="stat-number" id="activeStaff">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>On Leave</h3>
+                        <p class="stat-number" id="onLeaveStaff">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Terminated</h3>
+                        <p class="stat-number" id="terminatedStaff">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Suspended</h3>
+                        <p class="stat-number" id="suspendedStaff">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Departments</h3>
+                        <p class="stat-number" id="totalDepartments">0</p>
+                    </div>
+                </div>
+                <div class="recent-activity">
+                    <h3>Recent Hires</h3>
+                    <div id="recentHires" class="activity-list"></div>
+                </div>
+            </section>
+
+            <!-- Staff Directory Section -->
+            <section id="staff" class="section">
+                <h2>Staff Directory</h2>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="openAddStaffModal()">Add New Staff</button>
+                    <button class="btn btn-secondary" onclick="bulkDeleteStaff()">Bulk Delete</button>
+                    <input type="text" id="searchStaff" class="search-input" placeholder="Search staff..." onkeyup="searchStaff()">
+                    <select id="filterDepartment" class="filter-select" onchange="filterStaff()">
+                        <option value="">All Departments</option>
+                    </select>
+                    <select id="filterStatus" class="filter-select" onchange="filterStaff()">
+                        <option value="">All Status</option>
+                        <option value="Active">Active</option>
+                        <option value="On Leave">On Leave</option>
+                        <option value="Terminated">Terminated</option>
+                        <option value="Suspended">Suspended</option>
+                    </select>
+                    <select id="filterSalary" class="filter-select" onchange="filterStaff()">
+                        <option value="">All Salaries</option>
+                        <option value="0-50000">$0 - $50,000</option>
+                        <option value="50000-100000">$50,000 - $100,000</option>
+                        <option value="100000-150000">$100,000 - $150,000</option>
+                        <option value="150000+">$150,000+</option>
+                    </select>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="selectAllStaff" onchange="toggleSelectAll()"></th>
+                                <th>Employee ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Position</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staffTableBody"></tbody>
+                    </table>
+                    <div class="pagination" id="staffPagination"></div>
+                </div>
+            </section>
+
+            <!-- Scheduling Section -->
+            <section id="scheduling" class="section">
+                <h2>Shift Scheduling</h2>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="openScheduleModal()">Add Schedule</button>
+                    <input type="date" id="scheduleDate" class="filter-select" onchange="loadSchedules()">
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Date</th>
+                                <th>Start Time</th>
+                                <th>End Time</th>
+                                <th>Shift Type</th>
+                                <th>Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Time Off Section -->
+            <section id="timeoff" class="section">
+                <h2>Time Off Requests</h2>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="openTimeOffModal()">Request Time Off</button>
+                    <select id="filterTimeOffStatus" class="filter-select" onchange="loadTimeOff()">
+                        <option value="">All Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Type</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="timeOffTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Attendance Section -->
+            <section id="attendance" class="section">
+                <h2>Attendance Tracking</h2>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="openAttendanceModal()">Record Attendance</button>
+                    <input type="date" id="attendanceDate" class="filter-select" onchange="loadAttendance()">
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Date</th>
+                                <th>Check In</th>
+                                <th>Check Out</th>
+                                <th>Status</th>
+                                <th>Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Performance Section -->
+            <section id="performance" class="section">
+                <h2>Performance Reviews</h2>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="openPerformanceModal()">Add Review</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Review Date</th>
+                                <th>Reviewer</th>
+                                <th>Rating</th>
+                                <th>Strengths</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="performanceTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Training Section -->
+            <section id="training" class="section">
+                <h2>Training & Certifications</h2>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="openTrainingModal()">Add Training</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Training Name</th>
+                                <th>Type</th>
+                                <th>Provider</th>
+                                <th>Status</th>
+                                <th>Expiry Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trainingTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Salary Section -->
+            <section id="salary" class="section">
+                <h2>Salary History</h2>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="openSalaryModal()">Record Salary Change</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Old Salary</th>
+                                <th>New Salary</th>
+                                <th>Change Type</th>
+                                <th>Effective Date</th>
+                                <th>Reason</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salaryTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Onboarding Section -->
+            <section id="onboarding" class="section">
+                <h2>Onboarding Checklist</h2>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="openOnboardingModal()">Add Task</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Task</th>
+                                <th>Category</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th>Completed By</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="onboardingTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Benefits Section -->
+            <section id="benefits" class="section">
+                <h2>Benefits Management</h2>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="openBenefitsModal()">Add Benefit</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Benefit Type</th>
+                                <th>Plan Name</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="benefitsTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Position Changes Section -->
+            <section id="position" class="section">
+                <h2>Position Changes</h2>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="openPositionModal()">Record Change</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Change Type</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Effective Date</th>
+                                <th>Reason</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="positionTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Hiring Section -->
+            <section id="hiring" class="section">
+                <h2>Hiring Process</h2>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="openHiringModal()">Start New Hiring</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Name</th>
+                                <th>Position</th>
+                                <th>Current Stage</th>
+                                <th>Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hiringTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Files Section -->
+            <section id="files" class="section">
+                <h2>Files & Documents</h2>
+                <div class="toolbar">
+                    <select id="staffFileSelect" class="filter-select" onchange="loadStaffFiles()">
+                        <option value="">Select Staff Member</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="openFileModal()">Upload File</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>File Name</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Upload Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="filesTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Termination Section -->
+            <section id="termination" class="section">
+                <h2>Terminations</h2>
+                <div class="toolbar">
+                    <button class="btn btn-danger" onclick="openTerminationModal()">Process Termination</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Name</th>
+                                <th>Termination Date</th>
+                                <th>Reason</th>
+                                <th>Terminated By</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="terminationTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Messages Section -->
+            <section id="messages" class="section">
+                <h2>Messages</h2>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="openMessageModal()">Compose Message</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Subject</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="messagesTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Announcements Section -->
+            <section id="announcements" class="section">
+                <h2>Announcements</h2>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="openAnnouncementModal()">Create Announcement</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Content</th>
+                                <th>Priority</th>
+                                <th>Target Audience</th>
+                                <th>Created By</th>
+                                <th>Expires</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="announcementsTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports" class="section">
+                <h2>Reports</h2>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="openReportModal()">Generate Report</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Report Name</th>
+                                <th>Type</th>
+                                <th>Generated By</th>
+                                <th>Created At</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Existing Modals -->
+    <div id="staffModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="staffModalTitle">Add New Staff</h3>
+                <span class="close" onclick="closeModal('staffModal')">&times;</span>
+            </div>
+            <form id="staffForm" onsubmit="saveStaff(event)">
+                <input type="hidden" id="staffId">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Employee ID</label>
+                        <input type="text" id="employeeId" required>
+                    </div>
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" id="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" id="lastName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" id="phone">
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <select id="department" required>
+                            <option value="">Select Department</option>
+                            <option value="Emergency Medicine">Emergency Medicine</option>
+                            <option value="Nursing">Nursing</option>
+                            <option value="Surgery">Surgery</option>
+                            <option value="Pediatrics">Pediatrics</option>
+                            <option value="Radiology">Radiology</option>
+                            <option value="Pharmacy">Pharmacy</option>
+                            <option value="Laboratory">Laboratory</option>
+                            <option value="ICU">ICU</option>
+                            <option value="Orthopedics">Orthopedics</option>
+                            <option value="Cardiology">Cardiology</option>
+                            <option value="Anesthesiology">Anesthesiology</option>
+                            <option value="Oncology">Oncology</option>
+                            <option value="Neurology">Neurology</option>
+                            <option value="Obstetrics">Obstetrics</option>
+                            <option value="Psychiatry">Psychiatry</option>
+                            <option value="Dermatology">Dermatology</option>
+                            <option value="Urology">Urology</option>
+                            <option value="Gastroenterology">Gastroenterology</option>
+                            <option value="Pulmonology">Pulmonology</option>
+                            <option value="Endocrinology">Endocrinology</option>
+                            <option value="Nephrology">Nephrology</option>
+                            <option value="Rheumatology">Rheumatology</option>
+                            <option value="Hematology">Hematology</option>
+                            <option value="Infectious Disease">Infectious Disease</option>
+                            <option value="Physical Therapy">Physical Therapy</option>
+                            <option value="Occupational Therapy">Occupational Therapy</option>
+                            <option value="Speech Therapy">Speech Therapy</option>
+                            <option value="Nutrition">Nutrition</option>
+                            <option value="Social Work">Social Work</option>
+                            <option value="Respiratory Therapy">Respiratory Therapy</option>
+                            <option value="MRI">MRI</option>
+                            <option value="CT Scan">CT Scan</option>
+                            <option value="Ultrasound">Ultrasound</option>
+                            <option value="Nuclear Medicine">Nuclear Medicine</option>
+                            <option value="Med-Surg">Med-Surg</option>
+                            <option value="OR">OR</option>
+                            <option value="PACU">PACU</option>
+                            <option value="Labor & Delivery">Labor & Delivery</option>
+                            <option value="NICU">NICU</option>
+                            <option value="Home Health">Home Health</option>
+                            <option value="Case Management">Case Management</option>
+                            <option value="Quality">Quality</option>
+                            <option value="Infection Control">Infection Control</option>
+                            <option value="Wound Care">Wound Care</option>
+                            <option value="Education">Education</option>
+                            <option value="Administration">Administration</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Position</label>
+                        <input type="text" id="position" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Hire Date</label>
+                        <input type="date" id="hireDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Salary</label>
+                        <input type="number" id="salary" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="status" required>
+                            <option value="Active">Active</option>
+                            <option value="On Leave">On Leave</option>
+                            <option value="Terminated">Terminated</option>
+                            <option value="Suspended">Suspended</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="address" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Emergency Contact</label>
+                        <input type="text" id="emergencyContact">
+                    </div>
+                    <div class="form-group">
+                        <label>Emergency Phone</label>
+                        <input type="tel" id="emergencyPhone">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Qualifications</label>
+                        <textarea id="qualifications" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('staffModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="hiringModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Start Hiring Process</h3>
+                <span class="close" onclick="closeModal('hiringModal')">&times;</span>
+            </div>
+            <form id="hiringForm" onsubmit="saveHiring(event)">
+                <div class="form-group">
+                    <label>Staff Member</label>
+                    <select id="hiringStaff" required>
+                        <option value="">Select Staff Member</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Stage</label>
+                    <select id="hiringStage" required>
+                        <option value="Application">Application</option>
+                        <option value="Interview">Interview</option>
+                        <option value="Background Check">Background Check</option>
+                        <option value="Reference Check">Reference Check</option>
+                        <option value="Offer">Offer</option>
+                        <option value="Hired">Hired</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="hiringNotes" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Processed By</label>
+                    <input type="text" id="hiringProcessedBy" value="Admin">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('hiringModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="fileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Upload File</h3>
+                <span class="close" onclick="closeModal('fileModal')">&times;</span>
+            </div>
+            <form id="fileForm" onsubmit="saveFile(event)">
+                <div class="form-group">
+                    <label>Staff Member</label>
+                    <select id="fileStaff" required>
+                        <option value="">Select Staff Member</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>File</label>
+                    <input type="file" id="fileInput" required>
+                </div>
+                <div class="form-group">
+                    <label>File Type</label>
+                    <select id="fileType" required>
+                        <option value="Resume">Resume</option>
+                        <option value="Certificate">Certificate</option>
+                        <option value="License">License</option>
+                        <option value="Contract">Contract</option>
+                        <option value="Performance Review">Performance Review</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="fileDescription" rows="3"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('fileModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="terminationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Process Termination</h3>
+                <span class="close" onclick="closeModal('terminationModal')">&times;</span>
+            </div>
+            <form id="terminationForm" onsubmit="saveTermination(event)">
+                <div class="form-group">
+                    <label>Staff Member</label>
+                    <select id="terminationStaff" required>
+                        <option value="">Select Staff Member</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Termination Date</label>
+                    <input type="date" id="terminationDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Reason</label>
+                    <textarea id="terminationReason" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Terminated By</label>
+                    <input type="text" id="terminatedBy" value="Admin">
+                </div>
+                <div class="form-group">
+                    <label>Exit Interview Notes</label>
+                    <textarea id="exitInterviewNotes" rows="3"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('terminationModal')">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Process Termination</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirm Action</h3>
+                <span class="close" onclick="closeModal('confirmModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage">Are you sure you want to proceed?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('confirmModal')">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmButton">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Modal -->
+    <div id="scheduleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Schedule</h3>
+                <span class="close" onclick="closeModal('scheduleModal')">&times;</span>
+            </div>
+            <form id="scheduleForm" onsubmit="saveSchedule(event)">
+                <div class="form-group">
+                    <label>Staff Member</label>
+                    <select id="scheduleStaff" required>
+                        <option value="">Select Staff Member</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Shift Date</label>
+                    <input type="date" id="shiftDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Start Time</label>
+                    <input type="time" id="startTime" required>
+                </div>
+                <div class="form-group">
+                    <label>End Time</label>
+                    <input type="time" id="endTime" required>
+                </div>
+                <div class="form-group">
+                    <label>Shift Type</label>
+                    <select id="shiftType" required>
+                        <option value="Day">Day</option>
+                        <option value="Evening">Evening</option>
+                        <option value="Night">Night</option>
+                        <option value="Weekend">Weekend</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <input type="text" id="scheduleNotes">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('scheduleModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Time Off Modal -->
+    <div id="timeOffModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Request Time Off</h3>
+                <span class="close" onclick="closeModal('timeOffModal')">&times;</span>
+            </div>
+            <form id="timeOffForm" onsubmit="saveTimeOff(event)">
+                <div class="form-group">
+                    <label>Staff Member</label>
+                    <select id="timeOffStaff" required>
+                        <option value="">Select Staff Member</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Request Type</label>
+                    <select id="requestType" required>
+                        <option value="Vacation">Vacation</option>
+                        <option value="Sick Leave">Sick Leave</option>
+                        <option value="Personal">Personal</option>
+                        <option value="Bereavement">Bereavement</option>
+                        <option value="Maternity/Paternity">Maternity/Paternity</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="date" id="timeOffStartDate" required>
+                </div>
+                <div class="form-group">
+                    <label>End Date</label>
+                    <input type="date" id="timeOffEndDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Reason</label>
+                    <textarea id="timeOffReason" rows="2"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('timeOffModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Attendance Modal -->
+    <div id="attendanceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Record Attendance</h3>
+                <span class="close" onclick="closeModal('attendanceModal')">&times;</span>
+            </div>
+            <form id="attendanceForm" onsubmit="saveAttendance(event)">
+                <div class="form-group">
+                    <label>Staff Member</label>
+                    <select id="attendanceStaff" required>
+                        <option value="">Select Staff Member</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="attendanceDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Check In</label>
+                    <input type="time" id="checkIn">
+                </div>
+                <div class="form-group">
+                    <label>Check Out</label>
+                    <input type="time" id="checkOut">
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="attendanceStatus" required>
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                        <option value="Late">Late</option>
+                        <option value="Half Day">Half Day</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <input type="text" id="attendanceNotes">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('attendanceModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Performance Modal -->
+    <div id="performanceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Performance Review</h3>
+                <span class="close" onclick="closeModal('performanceModal')">&times;</span>
+            </div>
+            <form id="performanceForm" onsubmit="savePerformance(event)">
+                <div class="form-group">
+                    <label>Staff Member</label>
+                    <select id="performanceStaff" required>
+                        <option value="">Select Staff Member</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Review Date</label>
+                    <input type="date" id="reviewDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Reviewer Name</label>
+                    <input type="text" id="reviewerName" required>
+                </div>
+                <div class="form-group">
+                    <label>Overall Rating (1-5)</label>
+                    <select id="overallRating" required>
+                        <option value="1">1 - Needs Improvement</option>
+                        <option value="2">2 - Below Average</option>
+                        <option value="3">3 - Average</option>
+                        <option value="4">4 - Good</option>
+                        <option value="5">5 - Excellent</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Strengths</label>
+                    <textarea id="strengths" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Areas for Improvement</label>
+                    <textarea id="areasForImprovement" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Goals</label>
+                    <textarea id="goals" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Comments</label>
+                    <textarea id="comments" rows="2"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('performanceModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Review</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Training Modal -->
+    <div id="trainingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Training Record</h3>
+                <span class="close" onclick="closeModal('trainingModal')">&times;</span>
+            </div>
+            <form id="trainingForm" onsubmit="saveTraining(event)">
+                <div class="form-group">
+                    <label>Staff Member</label>
+                    <select id="trainingStaff" required>
+                        <option value="">Select Staff Member</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Training Name</label>
+                    <input type="text" id="trainingName" required>
+                </div>
+                <div class="form-group">
+                    <label>Training Type</label>
+                    <select id="trainingType" required>
+                        <option value="Certification">Certification</option>
+                        <option value="Course">Course</option>
+                        <option value="Workshop">Workshop</option>
+                        <option value="Seminar">Seminar</option>
+                        <option value="Online">Online</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Provider</label>
+                    <input type="text" id="provider">
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="trainingStatus" required>
+                        <option value="Scheduled">Scheduled</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Expired">Expired</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Expiry Date</label>
+                    <input type="date" id="expiryDate">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('trainingModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Salary Modal -->
+    <div id="salaryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Record Salary Change</h3>
+                <span class="close" onclick="closeModal('salaryModal')">&times;</span>
+            </div>
+            <form id="salaryForm" onsubmit="saveSalary(event)">
+                <div class="form-group">
+                    <label>Staff Member</label>
+                    <select id="salaryStaff" required>
+                        <option value="">Select Staff Member</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Old Salary</label>
+                    <input type="number" id="oldSalary" required>
+                </div>
+                <div class="form-group">
+                    <label>New Salary</label>
+                    <input type="number" id="newSalary" required>
+                </div>
+                <div class="form-group">
+                    <label>Change Type</label>
+                    <select id="changeType" required>
+                        <option value="Annual Raise">Annual Raise</option>
+                        <option value="Promotion">Promotion</option>
+                        <option value="Merit Increase">Merit Increase</option>
+                        <option value="Adjustment">Adjustment</option>
+                        <option value="Bonus">Bonus</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Effective Date</label>
+                    <input type="date" id="effectiveDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Reason</label>
+                    <textarea id="salaryReason" rows="2"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('salaryModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Onboarding Modal -->
+    <div id="onboardingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Onboarding Task</h3>
+                <span class="close" onclick="closeModal('onboardingModal')">&times;</span>
+            </div>
+            <form id="onboardingForm" onsubmit="saveOnboarding(event)">
+                <div class="form-group">
+                    <label>Staff Member</label>
+                    <select id="onboardingStaff" required>
+                        <option value="">Select Staff Member</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Task Name</label>
+                    <input type="text" id="taskName" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="taskCategory" required>
+                        <option value="HR">HR</option>
+                        <option value="IT">IT</option>
+                        <option value="Training">Training</option>
+                        <option value="Compliance">Compliance</option>
+                        <option value="Facilities">Facilities</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Due Date</label>
+                    <input type="date" id="dueDate" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('onboardingModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Benefits Modal -->
+    <div id="benefitsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Benefit Record</h3>
+                <span class="close" onclick="closeModal('benefitsModal')">&times;</span>
+            </div>
+            <form id="benefitsForm" onsubmit="saveBenefits(event)">
+                <div class="form-group">
+                    <label>Staff Member</label>
+                    <select id="benefitsStaff" required>
+                        <option value="">Select Staff Member</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Benefit Type</label>
+                    <select id="benefitType" required>
+                        <option value="Health Insurance">Health Insurance</option>
+                        <option value="Dental">Dental</option>
+                        <option value="Vision">Vision</option>
+                        <option value="401k">401k</option>
+                        <option value="Life Insurance">Life Insurance</option>
+                        <option value="Disability">Disability</option>
+                        <option value="PTO">PTO</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Plan Name</label>
+                    <input type="text" id="planName">
+                </div>
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="date" id="benefitStartDate" required>
+                </div>
+                <div class="form-group">
+                    <label>End Date</label>
+                    <input type="date" id="benefitEndDate">
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="benefitStatus" required>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                        <option value="Pending">Pending</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('benefitsModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Position Modal -->
+    <div id="positionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Record Position Change</h3>
+                <span class="close" onclick="closeModal('positionModal')">&times;</span>
+            </div>
+            <form id="positionForm" onsubmit="savePositionChange(event)">
+                <div class="form-group">
+                    <label>Staff Member</label>
+                    <select id="positionStaff" required>
+                        <option value="">Select Staff Member</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Change Type</label>
+                    <select id="changeType" required>
+                        <option value="Promotion">Promotion</option>
+                        <option value="Demotion">Demotion</option>
+                        <option value="Transfer">Transfer</option>
+                        <option value="Lateral Move">Lateral Move</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Old Position</label>
+                    <input type="text" id="oldPosition" required>
+                </div>
+                <div class="form-group">
+                    <label>Old Department</label>
+                    <input type="text" id="oldDepartment">
+                </div>
+                <div class="form-group">
+                    <label>New Position</label>
+                    <input type="text" id="newPosition" required>
+                </div>
+                <div class="form-group">
+                    <label>New Department</label>
+                    <input type="text" id="newDepartment">
+                </div>
+                <div class="form-group">
+                    <label>Effective Date</label>
+                    <input type="date" id="positionEffectiveDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Reason</label>
+                    <textarea id="positionReason" rows="2"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('positionModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Message Modal -->
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Send Message</h3>
+                <span class="close" onclick="closeModal('messageModal')">&times;</span>
+            </div>
+            <form id="messageForm" onsubmit="saveMessage(event)">
+                <div class="form-group">
+                    <label>Sender</label>
+                    <input type="text" id="senderName" required>
+                </div>
+                <div class="form-group">
+                    <label>Receiver</label>
+                    <select id="receiverStaff" required>
+                        <option value="">Select Staff Member</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <input type="text" id="messageSubject">
+                </div>
+                <div class="form-group">
+                    <label>Message</label>
+                    <textarea id="messageBody" rows="4" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('messageModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Send</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Announcement Modal -->
+    <div id="announcementModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Post Announcement</h3>
+                <span class="close" onclick="closeModal('announcementModal')">&times;</span>
+            </div>
+            <form id="announcementForm" onsubmit="saveAnnouncement(event)">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="announcementTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>Content</label>
+                    <textarea id="announcementContent" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select id="announcementPriority" required>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Urgent">Urgent</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Target Audience</label>
+                    <select id="targetAudience" required>
+                        <option value="All Staff">All Staff</option>
+                        <option value="Doctors">Doctors</option>
+                        <option value="Nurses">Nurses</option>
+                        <option value="Admin">Admin</option>
+                        <option value="Managers">Managers</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Expires At</label>
+                    <input type="date" id="announcementExpires">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('announcementModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Post</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Generate Report</h3>
+                <span class="close" onclick="closeModal('reportModal')">&times;</span>
+            </div>
+            <form id="reportForm" onsubmit="saveReport(event)">
+                <div class="form-group">
+                    <label>Report Name</label>
+                    <input type="text" id="reportName" required>
+                </div>
+                <div class="form-group">
+                    <label>Report Type</label>
+                    <select id="reportType" required>
+                        <option value="Staff Summary">Staff Summary</option>
+                        <option value="Attendance Report">Attendance Report</option>
+                        <option value="Performance Report">Performance Report</option>
+                        <option value="Salary Report">Salary Report</option>
+                        <option value="Hiring Report">Hiring Report</option>
+                        <option value="Turnover Report">Turnover Report</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('reportModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Generate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notifications Panel -->
+    <div id="notificationsPanel" class="notifications-panel" style="display: none;">
+        <div class="notifications-header">
+            <h3>Notifications</h3>
+            <span class="close" onclick="closeNotifications()">&times;</span>
+        </div>
+        <div id="notificationsList" class="notifications-list"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
